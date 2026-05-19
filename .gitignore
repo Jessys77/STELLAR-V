@@ -1,0 +1,42 @@
+# Dependencias
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Build y caché
+dist/
+build/
+*.egg-info/
+.cache/
+.parcel-cache/
+.next/
+out/
+
+# IDE y sistema
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs y pruebas
+*.log
+coverage/
+.nyc_output/
+.pytest_cache/
+htmlcov/
+
+# Binarios
+*.exe
+*.dll
+*.so
+*.dylib
