@@ -37,7 +37,7 @@ app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (_req, res) => {
   res.json({
-    name: "ESTELLAR API",
+    name: "STELLA API",
     hint: "Frontend UI → http://localhost:5173 | Esta API solo devuelve JSON.",
     endpoints: {
       "GET /api/health": "Estado",

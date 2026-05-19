@@ -76,7 +76,7 @@ Si esto no funciona, abre: http://localhost:3001/api/health en el navegador.`,
     <div
       className="flex h-full flex-col border-l border-border bg-card shadow-card"
       role="dialog"
-      aria-label="Asistente IA ESTELLAR"
+      aria-label="Asistente IA STELLA"
       aria-hidden={!aiPanelOpen}
     >
       <div className="flex items-center justify-between border-b border-border p-4">

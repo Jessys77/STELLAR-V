@@ -55,10 +55,10 @@ export function Header() {
           className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
           aria-hidden
         >
-          E
+          S
         </div>
         <span className="hidden font-semibold tracking-tight sm:inline">
-          ESTELLAR
+          STELLA
         </span>
       </div>
 

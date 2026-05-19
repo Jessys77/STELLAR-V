@@ -48,7 +48,7 @@ export const useAppStore = create<AppState>()(
       setSelectedCareerId: (selectedCareerId) => set({ selectedCareerId }),
     }),
     {
-      name: "estellar-app",
+      name: "stella-app",
       partialize: (state) => ({
         theme: state.theme,
         activeRole: state.activeRole,

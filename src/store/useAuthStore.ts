@@ -35,7 +35,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: "estellar-auth",
+      name: "stella-auth",
       partialize: (state) => ({
         isAuthenticated: state.isAuthenticated,
         user: state.user,

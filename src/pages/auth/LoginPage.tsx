@@ -66,9 +66,9 @@ export function LoginPage() {
             className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground"
             aria-hidden
           >
-            E
+            S
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">ESTELLAR</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">STELLA</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Gestor escolar — inicia sesión para continuar
           </p>
@@ -89,7 +89,7 @@ export function LoginPage() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="usuario@estellar.edu"
+                  placeholder="usuario@stella.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required

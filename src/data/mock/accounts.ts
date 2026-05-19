@@ -9,43 +9,43 @@ export interface MockAccount {
 /** Cuentas de demostración — TODO: reemplazar por API de autenticación */
 export const mockAccounts: MockAccount[] = [
   {
-    email: "estudiante@estellar.edu",
+    email: "estudiante@stella.edu",
     password: "estudiante123",
     profile: {
       id: "usr-est",
       name: "María González",
-      email: "estudiante@estellar.edu",
+      email: "estudiante@stella.edu",
       role: "estudiante",
       matricula: "2021030456",
     },
   },
   {
-    email: "profesor@estellar.edu",
+    email: "profesor@stella.edu",
     password: "profesor123",
     profile: {
       id: "usr-prof",
       name: "Dr. Carlos Mendoza",
-      email: "profesor@estellar.edu",
+      email: "profesor@stella.edu",
       role: "profesor",
     },
   },
   {
-    email: "it@estellar.edu",
+    email: "it@stella.edu",
     password: "it123",
     profile: {
       id: "usr-it",
       name: "Ana Ruiz",
-      email: "it@estellar.edu",
+      email: "it@stella.edu",
       role: "computacion",
     },
   },
   {
-    email: "aspirante@estellar.edu",
+    email: "aspirante@stella.edu",
     password: "aspirante123",
     profile: {
       id: "usr-asp",
       name: "Luis Herrera",
-      email: "aspirante@estellar.edu",
+      email: "aspirante@stella.edu",
       role: "aspirante",
     },
   },

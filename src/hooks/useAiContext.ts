@@ -31,7 +31,7 @@ export function useAiContext() {
       };
     }
     return {
-      title: "Asistente ESTELLAR",
+      title: "Asistente STELLA",
       hint: "Pregúntame sobre trámites, horarios o cualquier sección visible.",
     };
   }, [pathname]);

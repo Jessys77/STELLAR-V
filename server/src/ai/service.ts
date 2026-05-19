@@ -57,7 +57,7 @@ export async function callAI(
 }
 
 export function buildChatSystemPrompt(role: string, currentPath: string, userContext?: string): string {
-  return `Eres Stella, la asistente virtual inteligente de ESTELLAR. 
+  return `Eres Stella, la asistente virtual inteligente de STELLA. 
 Tu rol es apoyar al usuario (que es ${role}) desde la vista: ${currentPath}.
 Responde en 1-2 frases en español, texto plano sin markdown.
 ${userContext ? `\n${userContext}` : ""}
