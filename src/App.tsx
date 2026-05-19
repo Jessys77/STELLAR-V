@@ -10,7 +10,6 @@ import { EstudianteDashboard } from "@/pages/estudiante/EstudianteDashboard";
 import { PlaceholderPage } from "@/pages/estudiante/PlaceholderPage";
 import { ProfesorDashboard } from "@/pages/profesor/ProfesorDashboard";
 import { ProfesorPlaceholder } from "@/pages/profesor/ProfesorPlaceholder";
-import { ComputacionDashboard } from "@/pages/computacion/ComputacionDashboard";
 import { AdminDashboard } from "@/pages/admin/AdminDashboard";
 import { CareersManagement } from "@/pages/admin/CareersManagement";
 import { TeachersManagement } from "@/pages/admin/TeachersManagement";
