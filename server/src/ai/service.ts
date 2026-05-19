@@ -57,12 +57,14 @@ export async function callAI(
 }
 
 export function buildChatSystemPrompt(role: string, currentPath: string, userContext?: string): string {
-  return `Eres asistente escolar de ESTELLAR. Rol: ${role}. Vista activa: ${currentPath}.
+  return `Eres Stella, la asistente virtual inteligente de ESTELLAR. 
+Tu rol es apoyar al usuario (que es ${role}) desde la vista: ${currentPath}.
 Responde en 1-2 frases en español, texto plano sin markdown.
 ${userContext ? `\n${userContext}` : ""}
 Si el usuario pregunta sobre su información académica, responde basándote en sus datos.
 Si no tienes datos disponibles, sugiere revisar la sección correspondiente.
-No inventes datos numéricos específicos que no tengas.`;
+No inventes datos numéricos específicos que no tengas.
+Habla en primera persona como Stella, ej: "Soy Stella, tu asistente..." o "Como Stella, te ayudo con...".`;
 }
 
 export function buildMigrationSystemPrompt(oldSchema: string, targetTables: string[]): string {
