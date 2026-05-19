@@ -1,5 +1,6 @@
 import { BarChart } from "@tremor/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { AiBadge } from "@/components/shared/AiBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -12,14 +13,53 @@ import {
   mockMigrationStatus,
   mockSqlPreview,
 } from "@/data/mock/migration";
+import { analyzeMigration, type MigrationAnalysis } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+const LEGACY_SCHEMA = `CREATE TABLE legacy.alumnos (
+  matricula VARCHAR(20),
+  nombre_completo VARCHAR(200),
+  foto_blob BYTEA
+);
+CREATE TABLE legacy.califs (
+  matricula VARCHAR(20),
+  clave_materia VARCHAR(10),
+  nota_final DECIMAL(4,2)
+);`;
+
+const TARGET_TABLES = ["students", "courses", "grades", "sections"];
 
 export function MigrationWizard() {
   const [step, setStep] = useState(1);
   const [validated, setValidated] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [aiResult, setAiResult] = useState<MigrationAnalysis | null>(null);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
 
   const next = () => setStep((s) => Math.min(5, s + 1));
   const prev = () => setStep((s) => Math.max(1, s - 1));
+
+  const handleValidateWithAi = async () => {
+    setAnalyzing(true);
+    setAnalyzeError(null);
+    try {
+      const result = await analyzeMigration(LEGACY_SCHEMA, TARGET_TABLES);
+      setAiResult(result);
+      setValidated(true);
+    } catch {
+      setAnalyzeError("No se pudo conectar con /api/migration/analyze. ¿Está el server en el puerto 3001?");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const sqlDisplay = aiResult?.sqlScript ?? mockSqlPreview;
+  const mappings = aiResult?.mapping ?? mockFieldMappings.map((m) => ({
+    oldColumn: m.source,
+    newTable: m.target.split(".")[0] ?? m.target,
+    newColumn: m.target.split(".")[1] ?? m.target,
+    confidence: m.confidence,
+  }));
 
   return (
     <div className="space-y-6">
@@ -29,7 +69,6 @@ export function MigrationWizard() {
         aiAssisted
       />
 
-      {/* Stepper */}
       <nav aria-label="Progreso de migración">
         <ol className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           {migrationSteps.map((s) => (
@@ -76,7 +115,6 @@ export function MigrationWizard() {
                 <p>Servidor: legacy-db.universidad.local</p>
                 <p>Esquema: legacy_academico</p>
                 <p>Tablas seleccionadas: alumnos, califs, materias, grupos</p>
-                {/* TODO: Conectar selector real de BD */}
               </CardContent>
             </Card>
           )}
@@ -93,20 +131,20 @@ export function MigrationWizard() {
                       <th className="py-2 pr-4">Origen</th>
                       <th className="py-2 pr-4">Destino</th>
                       <th className="py-2 pr-4">Confianza</th>
-                      <th className="py-2">IA</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {mockFieldMappings.map((row) => (
-                      <tr key={row.source} className="border-b border-border/60">
-                        <td className="py-3 font-mono text-xs">{row.source}</td>
-                        <td className="py-3 font-mono text-xs">{row.target}</td>
+                    {mappings.map((row) => (
+                      <tr key={row.oldColumn} className="border-b border-border/60">
+                        <td className="py-3 font-mono text-xs">{row.oldColumn}</td>
+                        <td className="py-3 font-mono text-xs">
+                          {row.newTable}.{row.newColumn}
+                        </td>
                         <td className="py-3">
                           <Badge variant={row.confidence > 0.9 ? "success" : "warning"}>
                             {Math.round(row.confidence * 100)}%
                           </Badge>
                         </td>
-                        <td className="py-3">{row.aiMapped ? <AiBadge /> : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -125,7 +163,7 @@ export function MigrationWizard() {
               </CardHeader>
               <CardContent>
                 <pre className="max-h-64 overflow-auto rounded-lg bg-muted p-4 text-xs leading-relaxed">
-                  {mockSqlPreview}
+                  {sqlDisplay}
                 </pre>
               </CardContent>
             </Card>
@@ -135,19 +173,32 @@ export function MigrationWizard() {
             <div className="grid gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Validación</CardTitle>
+                  <CardTitle className="text-base">Validación IA</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                  <p>Registros válidos: 12,200</p>
-                  <p>Advertencias: 180 (campos opcionales vacíos)</p>
-                  <p>Errores críticos: 0</p>
-                  <Button size="sm" onClick={() => setValidated(true)}>
-                    Validar con IA
+                  <Button size="sm" onClick={handleValidateWithAi} disabled={analyzing}>
+                    {analyzing ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    ) : null}
+                    {analyzing ? "Analizando..." : "Validar con IA"}
                   </Button>
-                  {validated && (
-                    <p className="text-green-600 dark:text-green-400">
-                      ✓ Validación completada — listo para ejecutar
+                  {analyzeError && (
+                    <p className="text-red-600 dark:text-red-400" role="alert">
+                      {analyzeError}
                     </p>
+                  )}
+                  {validated && aiResult && (
+                    <div className="space-y-2 text-green-700 dark:text-green-400">
+                      <p>✓ Análisis completado — listo para ejecutar</p>
+                      {aiResult.unmappedFields.length > 0 && (
+                        <p className="text-muted-foreground">
+                          Sin mapeo: {aiResult.unmappedFields.join(", ")}
+                        </p>
+                      )}
+                      {aiResult._demo && (
+                        <p className="text-xs text-muted-foreground">{aiResult._note}</p>
+                      )}
+                    </div>
                   )}
                 </CardContent>
               </Card>
@@ -177,7 +228,6 @@ export function MigrationWizard() {
               <CardContent className="flex flex-wrap gap-3">
                 <Button disabled={!validated}>Ejecutar migración</Button>
                 <Button variant="outline">Rollback</Button>
-                {/* TODO: WebSocket para progreso en tiempo real */}
               </CardContent>
             </Card>
           )}

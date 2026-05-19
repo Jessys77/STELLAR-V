@@ -13,6 +13,7 @@ __pycache__/
 
 # Build y caché
 dist/
+server/dist/
 build/
 *.egg-info/
 .cache/

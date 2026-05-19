@@ -5,7 +5,9 @@ import { AiBadge } from "@/components/shared/AiBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAiContext } from "@/hooks/useAiContext";
+import { postChat } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
+import { useLocation } from "react-router-dom";
 import type { ChatMessage } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -17,36 +19,46 @@ const quickPrompts = [
 ];
 
 export function AIChatWidget() {
-  const { aiPanelOpen, setAiPanelOpen, chatMessages, addChatMessage } = useAppStore();
+  const { pathname } = useLocation();
+  const { aiPanelOpen, setAiPanelOpen, chatMessages, addChatMessage, activeRole } = useAppStore();
   const { title, hint } = useAiContext();
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     if (!input.trim()) return;
 
+    const text = input.trim();
     const userMsg: ChatMessage = {
       id: crypto.randomUUID(),
       role: "user",
-      content: input.trim(),
+      content: text,
       timestamp: new Date(),
     };
     addChatMessage(userMsg);
     setInput("");
     setIsTyping(true);
 
-    // TODO: Integrar con API de IA real (streaming SSE)
-    window.setTimeout(() => {
-      const reply: ChatMessage = {
+    try {
+      const replyText = await postChat(text, activeRole, pathname);
+      addChatMessage({
         id: crypto.randomUUID(),
         role: "assistant",
-        content: `Basado en "${title}": ${hint} Esta es una respuesta simulada para desarrollo.`,
+        content: replyText,
         timestamp: new Date(),
         aiGenerated: true,
-      };
-      addChatMessage(reply);
+      });
+    } catch {
+      addChatMessage({
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: `No pude conectar con el servidor. Verifica que \`npm run dev\` esté activo en \`server/\` (puerto 3001). Contexto: ${title}.`,
+        timestamp: new Date(),
+        aiGenerated: true,
+      });
+    } finally {
       setIsTyping(false);
-    }, 1200);
+    }
   };
 
   const panel = (

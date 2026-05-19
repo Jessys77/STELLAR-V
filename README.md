@@ -14,6 +14,12 @@ Gestor escolar con IA integrada — frontend autónomo, minimalista y responsive
 
 ```
 ESTELLAR/
+├── server/                  # API Express + IA (Groq/OpenAI)
+│   └── src/
+│       ├── ai/service.ts
+│       ├── routes/
+│       ├── middleware/
+│       └── index.ts
 ├── public/
 ├── src/
 │   ├── components/
@@ -51,7 +57,7 @@ ESTELLAR/
 | IT | `/computacion` | Migración (wizard), usuarios, logs |
 | Aspirante | `/aspirante` | Documentos, estado, simulador |
 
-Cambia de perfil desde el selector del header; el sidebar se adapta automáticamente.
+Cada usuario accede solo a su perfil tras iniciar sesión.
 
 ## Login (simulado)
 
@@ -68,27 +74,53 @@ En la pantalla de login puedes autocompletar con los botones de cuenta de prueba
 
 ## Ejecutar
 
+**Frontend**
+
 ```bash
 npm install
 npm run dev
 ```
 
-Abre [http://localhost:5173](http://localhost:5173) (redirige a login si no hay sesión).
+**API** (otra terminal)
 
 ```bash
-npm run build    # producción
-npm run preview  # vista previa del build
+cd server
+cp .env.example .env   # añade GROQ_API_KEY u OPENAI_API_KEY
+npm install
+npm run dev
 ```
 
-## Integración API (TODO)
+Abre [http://localhost:5173](http://localhost:5173). Vite hace proxy de `/api` → `http://localhost:3001`.
 
-Busca comentarios `TODO:` en el código para conectar:
+```bash
+npm run build          # frontend producción
+npm run build:server   # compilar API
+```
 
-- Autenticación y `RoleGuard`
-- Cardex, calificaciones y trámites (estudiante)
-- Captura de calificaciones (profesor)
-- Migración SQL y rollback (IT)
-- Chat IA con streaming SSE
+## API (`server/`) — MVP demo
+
+| Método | Ruta | Body / respuesta |
+|--------|------|------------------|
+| GET | `/api/health` | `{ status, ai: groq \| mock }` |
+| POST | `/api/chat` | `{ prompt, role, currentPath }` → `{ response, timestamp }` |
+| POST | `/api/migration/analyze` | `{ oldSchema, targetTables }` → JSON con `sqlScript`, `mapping`, `unmappedFields` |
+| GET | `/api/academic/cardex/:studentId` | Cardex mock (`usr-est`) |
+| GET | `/api/academic/teacher/:id` | Docente mock (`usr-prof`) |
+
+**Frontend `.env`:** copia `.env.example` → `.env` con `VITE_API_URL=http://localhost:3001`.
+
+Sin `GROQ_API_KEY` en `server/.env`, la IA devuelve fallback o mock de migración.
+
+**Test curl:**
+```bash
+curl -X POST http://localhost:3001/api/chat -H "Content-Type: application/json" -d "{\"prompt\":\"¿Cómo va mi avance?\",\"role\":\"student\",\"currentPath\":\"/estudiante/cardex\"}"
+```
+
+## Integración pendiente
+
+- JWT en rutas protegidas
+- Base de datos real (cardex, migración, usuarios)
+- Streaming SSE en chat
 
 ## Diseño
 
