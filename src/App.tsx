@@ -11,6 +11,11 @@ import { PlaceholderPage } from "@/pages/estudiante/PlaceholderPage";
 import { ProfesorDashboard } from "@/pages/profesor/ProfesorDashboard";
 import { ProfesorPlaceholder } from "@/pages/profesor/ProfesorPlaceholder";
 import { ComputacionDashboard } from "@/pages/computacion/ComputacionDashboard";
+import { AdminDashboard } from "@/pages/admin/AdminDashboard";
+import { CareersManagement } from "@/pages/admin/CareersManagement";
+import { TeachersManagement } from "@/pages/admin/TeachersManagement";
+import { GroupsManagement } from "@/pages/admin/GroupsManagement";
+import { StudentsManagement } from "@/pages/admin/StudentsManagement";
 import { AspiranteDashboard } from "@/pages/aspirante/AspiranteDashboard";
 import { AspiranteDocumentos } from "@/pages/aspirante/AspiranteDocumentos";
 import { LoginPage } from "@/pages/auth/LoginPage";
@@ -118,35 +123,41 @@ export default function App() {
 
               <Route path="/computacion" element={<RoleRouteGuard allowed="computacion" />}>
                 <Route element={<RoleGuard allowed="computacion" />}>
-                  <Route index element={<ComputacionDashboard />} />
+                  <Route index element={<AdminDashboard />} />
                   <Route path="migracion" element={<MigrationWizard />} />
-                  <Route
-                    path="usuarios"
-                    element={
-                      <PlaceholderPage
-                        title="Gestión de usuarios"
-                        description="Altas, bajas, roles y permisos del sistema."
-                      />
-                    }
-                  />
-                  <Route
-                    path="monitoreo"
-                    element={
-                      <PlaceholderPage
-                        title="Monitoreo de BD"
-                        description="Métricas de rendimiento y alertas de infraestructura."
-                      />
-                    }
-                  />
-                  <Route
-                    path="logs"
-                    element={
-                      <PlaceholderPage
-                        title="Logs del sistema"
-                        description="Auditoría, errores y eventos de seguridad."
-                      />
-                    }
-                  />
+                  <Route path="admin" element={<AdminDashboard />}>
+                    <Route path="carreras" element={<CareersManagement />} />
+                    <Route path="grupos" element={<GroupsManagement />} />
+                    <Route path="maestros" element={<TeachersManagement />} />
+                    <Route path="alumnos" element={<StudentsManagement />} />
+                    <Route
+                      path="usuarios"
+                      element={
+                        <PlaceholderPage
+                          title="Gestión de usuarios"
+                          description="Altas, bajas, roles y permisos del sistema."
+                        />
+                      }
+                    />
+                    <Route
+                      path="monitoreo"
+                      element={
+                        <PlaceholderPage
+                          title="Monitoreo de BD"
+                          description="Métricas de rendimiento y alertas de infraestructura."
+                        />
+                      }
+                    />
+                    <Route
+                      path="logs"
+                      element={
+                        <PlaceholderPage
+                          title="Logs del sistema"
+                          description="Auditoría, errores y eventos de seguridad."
+                        />
+                      }
+                    />
+                  </Route>
                 </Route>
               </Route>
 
