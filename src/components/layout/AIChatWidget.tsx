@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useAiContext } from "@/hooks/useAiContext";
 import { postChat } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useLocation } from "react-router-dom";
 import type { ChatMessage } from "@/types";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ const quickPrompts = [
 export function AIChatWidget() {
   const { pathname } = useLocation();
   const { aiPanelOpen, setAiPanelOpen, chatMessages, addChatMessage, activeRole } = useAppStore();
+  const { user } = useAuthStore();
   const { title, hint } = useAiContext();
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -40,7 +42,7 @@ export function AIChatWidget() {
     setIsTyping(true);
 
     try {
-      const replyText = await postChat(text, activeRole, pathname);
+      const replyText = await postChat(text, activeRole, pathname, user?.id);
       addChatMessage({
         id: crypto.randomUUID(),
         role: "assistant",
@@ -48,11 +50,20 @@ export function AIChatWidget() {
         timestamp: new Date(),
         aiGenerated: true,
       });
-    } catch {
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : "Error desconocido";
       addChatMessage({
         id: crypto.randomUUID(),
         role: "assistant",
-        content: `No pude conectar con el servidor. Verifica que \`npm run dev\` esté activo en \`server/\` (puerto 3001). Contexto: ${title}.`,
+        content: `❌ No pude conectar con el servidor (${errorMsg}). 
+
+Asegúrate de que AMBAS terminales estén corriendo:
+1. Terminal 1: npm run dev
+2. Terminal 2: npm run dev --prefix server
+
+Ambas deben mostrar mensajes de "✅ ready" o "✅ API corriendo".
+
+Si esto no funciona, abre: http://localhost:3001/api/health en el navegador.`,
         timestamp: new Date(),
         aiGenerated: true,
       });

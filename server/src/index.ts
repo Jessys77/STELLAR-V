@@ -10,12 +10,29 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? "http://localhost:5173";
 
-app.use(
-  cors({
-    origin: CLIENT_ORIGIN.split(",").map((o) => o.trim()),
-    credentials: true,
-  }),
-);
+// CORS mejorado para desarrollo
+const corsOptions = {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    const allowedOrigins = [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://127.0.0.1:5173",
+      CLIENT_ORIGIN,
+    ];
+
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      console.warn(`⚠️ CORS: origen no permitido: ${origin}`);
+      callback(new Error("CORS not allowed"));
+    }
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (_req, res) => {
@@ -24,7 +41,7 @@ app.get("/", (_req, res) => {
     hint: "Frontend UI → http://localhost:5173 | Esta API solo devuelve JSON.",
     endpoints: {
       "GET /api/health": "Estado",
-      "POST /api/chat": "{ prompt, role, currentPath }",
+      "POST /api/chat": "{ prompt, role, currentPath, userId }",
       "POST /api/migration/analyze": "{ oldSchema, targetTables }",
       "GET /api/academic/cardex/:studentId": "Ej: usr-est",
       "GET /api/academic/teacher/:id": "Ej: usr-prof",

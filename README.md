@@ -1,133 +1,80 @@
-# ESTELLAR
+# ESTELLAR — Gestor Escolar con IA
 
-Gestor escolar con IA integrada — frontend autónomo, minimalista y responsive.
+Plataforma educativa con soporte multirol, chat de IA integrado y análisis de migración de datos.
 
-## Stack
+## 🚀 Inicio rápido
 
-- React 18 + TypeScript + Vite
-- React Router DOM
-- Tailwind CSS 4 (modo claro/oscuro automático vía `prefers-color-scheme` + toggle)
-- shadcn/ui (componentes copiables en `src/components/ui`)
-- lucide-react · framer-motion · @tremor/react · Zustand
+```bash
+# Opción 1: Script automático
+.\scripts\START_ESTELLAR.bat
 
-## Estructura
-
-```
-ESTELLAR/
-├── server/                  # API Express + IA (Groq/OpenAI)
-│   └── src/
-│       ├── ai/service.ts
-│       ├── routes/
-│       ├── middleware/
-│       └── index.ts
-├── public/
-├── src/
-│   ├── components/
-│   │   ├── cardex/          # CardexView
-│   │   ├── guards/          # RoleGuard
-│   │   ├── layout/          # AppLayout, Header, Sidebar, Footer, AIChatWidget
-│   │   ├── migration/       # MigrationWizard (5 pasos)
-│   │   ├── shared/          # AiBadge, PageHeader
-│   │   ├── teacher/         # TeacherMultiCareer
-│   │   └── ui/              # shadcn-style primitives
-│   ├── data/mock/           # Datos de prueba
-│   ├── hooks/               # useTheme, useAiContext
-│   ├── pages/
-│   │   ├── estudiante/
-│   │   ├── profesor/
-│   │   ├── computacion/
-│   │   └── aspirante/
-│   ├── store/               # Zustand (tema, rol, IA, carrera)
-│   ├── styles/globals.css
-│   ├── types/
-│   ├── utils/
-│   ├── App.tsx
-│   └── main.tsx
-├── tailwind.config.js
-├── components.json
-└── package.json
+# Opción 2: Manual
+npm run dev              # Terminal 1
+npm run dev --prefix server  # Terminal 2
 ```
 
-## Rutas por perfil
+Luego abre: [http://localhost:5173](http://localhost:5173)
 
-| Perfil | Base | Vistas destacadas |
-|--------|------|-------------------|
-| Estudiante | `/estudiante` | Cardex, calificaciones, horario |
-| Profesor | `/profesor` | Materias/grupos, agenda, reportes |
-| IT | `/computacion` | Migración (wizard), usuarios, logs |
-| Aspirante | `/aspirante` | Documentos, estado, simulador |
+## 📋 Documentación
 
-Cada usuario accede solo a su perfil tras iniciar sesión.
+| Documento | Contenido |
+|-----------|----------|
+| **[QUICK_REFERENCE.md](./docs/QUICK_REFERENCE.md)** | Comandos y endpoints rápidos |
+| **[PROJECT_STATUS.md](./docs/PROJECT_STATUS.md)** | Estado completo del proyecto |
+| **[SOLUTION_FINAL.md](./docs/SOLUTION_FINAL.md)** | Solución de conexión frontend-backend |
+| **[MIGRATION_SUMMARY.md](./docs/MIGRATION_SUMMARY.md)** | Estado de la migración de datos |
+| **[FIX_CONNECTION.md](./docs/FIX_CONNECTION.md)** | Troubleshooting de conexión |
 
-## Login (simulado)
+Ver todas: [`/docs`](./docs/)
 
-Ruta: `/login`. La sesión se guarda en `localStorage` (Zustand persist).
+## 🔑 Credenciales de prueba
 
-| Rol | Correo | Contraseña |
-|-----|--------|------------|
+| Rol | Email | Contraseña |
+|-----|-------|-----------|
 | Estudiante | `estudiante@estellar.edu` | `estudiante123` |
 | Profesor | `profesor@estellar.edu` | `profesor123` |
 | IT | `it@estellar.edu` | `it123` |
 | Aspirante | `aspirante@estellar.edu` | `aspirante123` |
 
-En la pantalla de login puedes autocompletar con los botones de cuenta de prueba.
+## ✨ Características principales
 
-## Ejecutar
+✅ **Chat de IA** — Responde con datos reales del usuario  
+✅ **Gestión de roles** — 4 perfiles con rutas protegidas  
+✅ **Cardex** — Seguimiento académico completo  
+✅ **Migración de datos** — Análisis con IA (ejecución en desarrollo)  
+✅ **Dark mode** — Tema claro/oscuro automático  
+✅ **Responsive** — Funciona en móvil/tablet/desktop
 
-**Frontend**
+## 🛠️ Stack técnico
 
-```bash
-npm install
-npm run dev
-```
+**Frontend:** React 18 + TypeScript + Vite + TailwindCSS  
+**Backend:** Express + Groq IA + Zod  
+**Estado:** Zustand | **Router:** React Router v7
 
-**API** (otra terminal)
+## 📊 Estado del proyecto
 
-```bash
-cd server
-cp .env.example .env   # añade GROQ_API_KEY u OPENAI_API_KEY
-npm install
-npm run dev
-```
+**12/15 características = 80% funcional (MVP)**
 
-Abre [http://localhost:5173](http://localhost:5173). Vite hace proxy de `/api` → `http://localhost:3001`.
+- ✅ Chat IA operacional
+- ✅ Autenticación simulada
+- ✅ Rutas por rol protegidas
+- ❌ Base de datos (solo mock)
+- ❌ JWT real (solo localStorage)
+- ❌ Migración ejecutable
 
-```bash
-npm run build          # frontend producción
-npm run build:server   # compilar API
-```
+## 🚀 Próximas mejoras
 
-## API (`server/`) — MVP demo
+1. BD real (PostgreSQL/MySQL)
+2. JWT para autenticación
+3. Ejecución de migración
+4. Completar pantallas placeholder
 
-| Método | Ruta | Body / respuesta |
-|--------|------|------------------|
-| GET | `/api/health` | `{ status, ai: groq \| mock }` |
-| POST | `/api/chat` | `{ prompt, role, currentPath }` → `{ response, timestamp }` |
-| POST | `/api/migration/analyze` | `{ oldSchema, targetTables }` → JSON con `sqlScript`, `mapping`, `unmappedFields` |
-| GET | `/api/academic/cardex/:studentId` | Cardex mock (`usr-est`) |
-| GET | `/api/academic/teacher/:id` | Docente mock (`usr-prof`) |
+## 📞 Soporte
 
-**Frontend `.env`:** copia `.env.example` → `.env` con `VITE_API_URL=http://localhost:3001`.
+- **Conexión:** Ver [docs/SOLUTION_FINAL.md](./docs/SOLUTION_FINAL.md)
+- **Troubleshooting:** Ver [docs/FIX_CONNECTION.md](./docs/FIX_CONNECTION.md)
+- **Estado completo:** Ver [docs/PROJECT_STATUS.md](./docs/PROJECT_STATUS.md)
 
-Sin `GROQ_API_KEY` en `server/.env`, la IA devuelve fallback o mock de migración.
+---
 
-**Test curl:**
-```bash
-curl -X POST http://localhost:3001/api/chat -H "Content-Type: application/json" -d "{\"prompt\":\"¿Cómo va mi avance?\",\"role\":\"student\",\"currentPath\":\"/estudiante/cardex\"}"
-```
-
-## Integración pendiente
-
-- JWT en rutas protegidas
-- Base de datos real (cardex, migración, usuarios)
-- Streaming SSE en chat
-
-## Diseño
-
-- Paleta neutra `#FAFAFA` / `#0F0F0F`
-- Acentos por rol: Estudiante `#3B82F6`, Profesor `#10B981`, IT `#F59E0B`, Aspirante `#8B5CF6`
-- Elementos IA marcados con ✨ (`AiBadge`) y tooltip de contexto
-
-## Licencia
-
-Por definir.
+**Versión:** 0.1.0 | **Estado:** MVP Funcional | **Última actualización:** 2026-05-18

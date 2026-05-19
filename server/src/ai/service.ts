@@ -56,11 +56,13 @@ export async function callAI(
   }
 }
 
-export function buildChatSystemPrompt(role: string, currentPath: string): string {
+export function buildChatSystemPrompt(role: string, currentPath: string, userContext?: string): string {
   return `Eres asistente escolar de ESTELLAR. Rol: ${role}. Vista activa: ${currentPath}.
 Responde en 1-2 frases en español, texto plano sin markdown.
-Si mencionan calificaciones o avance, sugiere revisar el Cardex.
-No inventes datos numéricos específicos.`;
+${userContext ? `\n${userContext}` : ""}
+Si el usuario pregunta sobre su información académica, responde basándote en sus datos.
+Si no tienes datos disponibles, sugiere revisar la sección correspondiente.
+No inventes datos numéricos específicos que no tengas.`;
 }
 
 export function buildMigrationSystemPrompt(oldSchema: string, targetTables: string[]): string {

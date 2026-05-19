@@ -41,3 +41,14 @@ htmlcov/
 *.dll
 *.so
 *.dylib
+
+# Temporales y sistema
+*.tmp
+*.temp
+*.bak
+~*
+*.~
+
+# Test artifacts
+test-results/
+
