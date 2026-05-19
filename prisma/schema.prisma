@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student   Student?
+  teacher   Teacher?
+  admin     Admin?
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  careerId  String
+  career    Career   @relation(fields: [careerId], references: [id])
+  average   Float    @default(0)
+  credits   Int      @default(0)
+  enrollments Enrollment[]
+}
+
+model Teacher {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  subjects  Subject[]
+  groups    Group[]
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  role      String   @default("IT")
+}
+
+model Career {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  students    Student[]
+  groups      Group[]
+  subjects    Subject[]
+}
+
+model Group {
+  id        String   @id @default(uuid())
+  name      String
+  careerId  String
+  career    Career   @relation(fields: [careerId], references: [id])
+  teacherId String
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  students  Enrollment[]
+}
+
+model Subject {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  credits   Int
+  careerId  String
+  career    Career   @relation(fields: [careerId], references: [id])
+  teacherId String
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id])
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id])
+  grade     Float?
+  status    String   @default("ENROLLED")
+}
