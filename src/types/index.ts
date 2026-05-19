@@ -96,3 +96,57 @@ export interface AspiranteDocument {
   uploaded: boolean;
   aiVerified?: boolean;
 }
+
+export interface AdminCareer {
+  id: string;
+  name: string;
+  code: string;
+  color: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface AdminGroup {
+  id: string;
+  code: string;
+  careerId: string;
+  semester: number;
+  maxStudents: number;
+  currentStudents: number;
+  tutorId?: string;
+  active: boolean;
+}
+
+export interface AdminTeacher {
+  id: string;
+  name: string;
+  email: string;
+  employeeId: string;
+  department: string;
+  specialties: string[];
+  active: boolean;
+  hiredAt: string;
+}
+
+export interface AdminStudent {
+  id: string;
+  name: string;
+  email: string;
+  matricula: string;
+  careerId: string;
+  groupId?: string;
+  semester: number;
+  gpa: number;
+  credits: number;
+  active: boolean;
+  enrolledAt: string;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  active: boolean;
+  createdAt: string;
+}

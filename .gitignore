@@ -79,4 +79,3 @@ pids/
 *.lz
 *.lzo
 ```
-/src/generated/prisma
